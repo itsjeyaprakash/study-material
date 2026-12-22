@@ -1,0 +1,22 @@
+name: Failure Handling Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Successful step
+        run: echo "Step 1 successful"
+
+      - name: Intentionally fail
+        continue-on-error: true
+        run: exit 1
+
+      - name: Continue execution
+        run: echo "Pipeline continued after failure"
+
+      - name: Final step
+        run: echo "Pipeline completed"
