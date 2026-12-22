@@ -1,0 +1,23 @@
+name: Environment Variables Test
+
+on:
+  workflow_dispatch:
+
+env:
+  APP_NAME: MyApplication
+  ENVIRONMENT: DEV
+
+jobs:
+  environment:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display variables
+        run: |
+          echo "Application: $APP_NAME"
+          echo "Environment: $ENVIRONMENT"
+
+      - name: Job information
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF_NAME"
