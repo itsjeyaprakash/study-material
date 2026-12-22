@@ -1,0 +1,27 @@
+name: Manual Environment Selection
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select environment
+        required: true
+        type: choice
+        options:
+          - DEV
+          - QA
+          - PROD
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display selected environment
+        run: |
+          echo "Selected environment:"
+          echo "${{ inputs.environment }}"
+
+      - name: Execute action
+        run: |
+          echo "Running pipeline for ${{ inputs.environment }}"
