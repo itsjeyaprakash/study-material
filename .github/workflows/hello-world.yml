@@ -1,0 +1,22 @@
+
+name: Hello World Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Welcome
+        run: echo "Hello from GitHub Actions!"
+
+      - name: Show date
+        run: date
+
+      - name: Show system information
+        run: |
+          echo "Operating System:"
+          uname -a
+          echo "Pipeline is working!"
