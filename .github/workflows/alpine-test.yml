@@ -1,0 +1,41 @@
+name: Test Alpine Linux
+
+on:
+  workflow_dispatch:
+
+jobs:
+  alpine-test:
+    name: Run tests inside Alpine
+    runs-on: ubuntu-latest
+
+    container:
+      image: alpine:latest
+
+    steps:
+      - name: Check Alpine version
+        run: cat /etc/alpine-release
+
+      - name: Check operating system
+        run: cat /etc/os-release
+
+      - name: Check shell
+        run: echo "$0"
+
+      - name: Check available utilities
+        run: |
+          echo "Checking BusyBox..."
+          busybox
+
+      - name: Install packages
+        run: |
+          apk update
+          apk add --no-cache curl bash git
+
+      - name: Test installed packages
+        run: |
+          curl --version
+          bash --version
+          git --version
+
+      - name: Success
+        run: echo "Alpine container is working!"
