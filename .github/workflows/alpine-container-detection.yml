@@ -1,0 +1,47 @@
+name: Alpine Container Detection
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  container-detection:
+    name: Detect Alpine Container
+    runs-on: ubuntu-latest
+
+    container:
+      image: alpine:latest
+
+    steps:
+      - name: Install diagnostic utilities
+        run: |
+          apk add --no-cache grep coreutils
+
+      - name: Container Detection
+        shell: sh
+        run: |
+          printf '%s\n' "=== Container Detection ==="
+
+          for f in /.dockerenv /run/.containerenv; do
+              [ -e "$f" ] && echo "Found: $f"
+          done
+
+          echo "--- Cgroups ---"
+          cat /proc/1/cgroup
+
+          echo "--- Mounts ---"
+          grep -Ei 'docker|containers|overlay|lxc|libpod' /proc/self/mountinfo | head -15
+
+          echo "--- PID 1 ---"
+          cat /proc/1/comm
+
+          echo "--- Container environment ---"
+          env | grep -Ei 'container|docker|podman|lxc'
+
+      - name: Kernel Information
+        run: |
+          echo "--- Kernel ---"
+          uname -a
+
+          echo "--- Alpine Version ---"
+          cat /etc/alpine-release
