@@ -1,0 +1,58 @@
+name: Ubuntu VM Detection
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  detect:
+    name: Detect Ubuntu Runner Environment
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install diagnostic tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y systemd util-linux
+
+      - name: Detect virtualization and container
+        shell: bash
+        run: |
+          echo "===== VIRTUALIZATION ====="
+          systemd-detect-virt || true
+
+          echo "===== VM DETECTION ====="
+          systemd-detect-virt --vm || true
+
+          echo "===== PID 1 ====="
+          cat /proc/1/comm
+
+          echo "===== CGROUP ====="
+          cat /proc/1/cgroup
+
+          echo "===== CONTAINER MARKERS ====="
+          ls -ld /.dockerenv /run/.containerenv 2>/dev/null || true
+
+          echo "===== MOUNT INFO ====="
+          grep -Ei 'docker|podman|lxc|overlay|containerd' \
+            /proc/1/mountinfo | head -10 || true
+
+          echo "===== ENVIRONMENT ====="
+          env | grep -Ei 'container|docker|podman|lxc' || true
+
+      - name: Additional system information
+        run: |
+          echo "===== KERNEL ====="
+          uname -a
+
+          echo "===== OS RELEASE ====="
+          cat /etc/os-release
+
+          echo "===== CPU ====="
+          lscpu
+
+          echo "===== BLOCK DEVICES ====="
+          lsblk
+
+          echo "===== MEMORY ====="
+          free -h
